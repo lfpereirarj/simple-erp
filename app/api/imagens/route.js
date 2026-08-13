@@ -70,7 +70,12 @@ export async function POST(req) {
     return NextResponse.json({ url: blob.url });
   } catch (erro) {
     console.error('Erro ao enviar imagem:', erro);
-    return NextResponse.json({ erro: 'Falha ao enviar imagem para o armazenamento.' }, { status: 500 });
+    // TODO(temporário): expõe o motivo real para diagnosticar a configuração
+    // do Blob em produção. Reverter para mensagem genérica depois.
+    return NextResponse.json(
+      { erro: 'Falha ao enviar imagem para o armazenamento.', detalhe: String(erro && erro.message || erro) },
+      { status: 500 }
+    );
   }
 }
 
