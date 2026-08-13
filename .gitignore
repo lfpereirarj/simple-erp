@@ -1,0 +1,17 @@
+# dependências
+/node_modules
+
+# build da Next.js
+/.next/
+/out/
+
+# variáveis de ambiente locais (nunca commitar segredos)
+.env
+.env*.local
+
+# logs
+npm-debug.log*
+*.log
+
+# editores / SO
+.DS_Store
