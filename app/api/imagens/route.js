@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { put, del } from '@vercel/blob';
+import { obterTokenBlob } from '../../../lib/blob';
 
 const EXTENSOES_POR_MIME = {
   'image/jpeg': 'jpg',
@@ -52,10 +53,19 @@ export async function POST(req) {
   const prefixoSku = sanitizarTrecho(sku, 40);
   const nomeArquivo = `produtos/${prefixoSku}-${Date.now()}.${extensao}`;
 
+  const token = obterTokenBlob();
+  if (!token) {
+    return NextResponse.json(
+      { erro: 'Armazenamento de imagens (Vercel Blob) não está configurado neste projeto.' },
+      { status: 500 }
+    );
+  }
+
   try {
     const blob = await put(nomeArquivo, buffer, {
       access: 'public',
       contentType: mime,
+      token,
     });
     return NextResponse.json({ url: blob.url });
   } catch (erro) {
@@ -69,8 +79,15 @@ export async function DELETE(req) {
   if (!url) {
     return NextResponse.json({ erro: 'Parâmetro "url" ausente.' }, { status: 400 });
   }
+  const token = obterTokenBlob();
+  if (!token) {
+    return NextResponse.json(
+      { erro: 'Armazenamento de imagens (Vercel Blob) não está configurado neste projeto.' },
+      { status: 500 }
+    );
+  }
   try {
-    await del(url);
+    await del(url, { token });
   } catch (erro) {
     console.error('Erro ao remover imagem:', erro);
     return NextResponse.json({ erro: 'Falha ao remover a imagem.' }, { status: 500 });
